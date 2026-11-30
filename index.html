@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14304d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>VoltaOS · Orçamentos e ordens de serviço</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--sf:#fff;--tx:#14263a;--mu:#5d7084;--bd:#d3dce5;--pr:#14304d;--prt:#fff;--yl:#f2b705;--ok:#2e7d4f;--wn:#b4540a;--er:#b3261e;--fh:'Archivo Narrow','Arial Narrow',sans-serif;--fb:'IBM Plex Sans',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1823;--sf:#16263a;--tx:#e6edf4;--mu:#93a6ba;--bd:#27405a;--pr:#f2b705;--prt:#14263a;--ok:#5fc08a;--wn:#f0a15a;--er:#f2827a;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 var(--fb);padding-bottom:24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pr);z-index:10}
+h1,h2,h3{font-family:var(--fh);margin:0;letter-spacing:.2px}
+header{background:var(--pr);color:var(--prt);padding:12px 16px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;gap:12px}
+#mb{flex:0 0 auto;width:44px;height:44px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(-45deg,var(--yl) 0 12px,#14263a 12px 24px)}
+header h1{font-size:26px}header p{margin:2px 0 0;font-size:13px;opacity:.8}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.stat b{display:block;font:700 24px var(--fh)}.stat span{color:var(--mu);font-size:13px}
+.stat.hot{background:var(--yl);border-color:var(--yl);color:#14263a}.stat.hot span{color:#14263a}
+nav{position:fixed;top:0;bottom:0;left:0;width:260px;max-width:82vw;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+nav.open{transform:none;visibility:visible;box-shadow:4px 0 24px rgba(0,0,0,.25);transition:transform .22s ease}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;display:none}#scrim.on{display:block}
+nav button{border:0;background:none;color:var(--tx);padding:14px 20px;text-align:left;font:600 16px var(--fb);cursor:pointer;border-left:5px solid transparent}
+nav button.on{background:var(--bg);border-left-color:var(--yl)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--yl);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.btn{border:0;border-radius:8px;padding:11px 14px;font:600 14px var(--fb);cursor:pointer;background:var(--pr);color:var(--prt)}
+.btn.ghost{background:none;border:1px solid var(--bd);color:var(--tx)}.btn.del{background:none;color:var(--er);flex:0 0 auto;padding:8px}
+.btn.wa{background:#1f9d55;color:#fff}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btns .btn{flex:1;min-width:130px}
+.item{padding:12px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+.item:last-child{border:0}.item small{color:var(--mu);display:block}
+.tag{display:inline-block;font:600 12px var(--fb);padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.s-orcamento{color:var(--mu)}.s-enviado{color:var(--wn)}.s-aprovado{color:var(--ok)}.s-andamento{color:#2a6fc4}.s-concluido{color:var(--ok)}.s-pago{color:var(--ok)}.s-recusado{color:var(--er)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chips button{flex:0 0 auto;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:99px;padding:6px 12px;font:500 13px var(--fb);cursor:pointer}
+.chips button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.line{display:grid;grid-template-columns:1fr 62px 92px 34px;gap:6px;margin-bottom:8px;align-items:center}
+.tot{display:flex;justify-content:space-between;padding:4px 0}.tot.big{font:700 22px var(--fh);border-top:2px solid var(--yl);margin-top:6px;padding-top:8px}
+.empty{color:var(--mu);text-align:center;padding:22px 8px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+.qrw svg{width:100%;height:auto;display:block}
+#doc{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;display:none;padding:16px}
+#doc.on{display:block}
+.paper{background:#fff;color:#14263a;max-width:760px;margin:0 auto 14px;padding:26px;border-radius:6px;border:1px solid var(--bd);border-top:8px solid #f2b705}
+.paper h2{font-size:26px;color:#14304d}.paper table{width:100%;border-collapse:collapse;margin:14px 0}
+.paper th{text-align:left;font-size:13px;color:#5d7084;border-bottom:2px solid #14304d;padding:6px 4px}
+.paper td{padding:7px 4px;border-bottom:1px solid #d3dce5;vertical-align:top}.paper .r{text-align:right;white-space:nowrap}
+.sig{display:flex;gap:30px;margin-top:40px}.sig div{flex:1;border-top:1px solid #14263a;padding-top:4px;font-size:13px;color:#5d7084}
+@media print{body>*:not(#doc){display:none!important}#doc{position:static;display:block!important;padding:0;background:#fff}.noprint{display:none!important}.paper{border:0;margin:0;max-width:none}}
+</style></head><body>
+<header><button id="mb" aria-label="Abrir menu" aria-expanded="false" onclick="menu()">☰</button><div><h1>VoltaOS</h1><p id="sub">Orçamentos e ordens de serviço</p></div></header>
+<main id="app"></main>
+<div id="scrim" onclick="menu(0)"></div><nav id="nav" aria-label="Menu principal"></nav><div id="doc"></div><div id="toast"></div>
+<script>
+const K='voltaos1';
+const ST={orcamento:'Orçamento',enviado:'Enviado',aprovado:'Aprovado',andamento:'Em execução',concluido:'Concluído',pago:'Pago',recusado:'Recusado'};
+let D=null;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+D=D||{clients:[],orders:[],seq:1,cfg:{name:'',phone:'',doc:'',markup:35,valid:7,pay:'50% na aprovação e 50% na conclusão do serviço'},cat:[
+{id:'c1',t:'s',d:'Visita técnica e diagnóstico',u:'un',cost:0,price:90},
+{id:'c2',t:'s',d:'Instalação de tomada ou interruptor',u:'un',cost:0,price:45},
+{id:'c3',t:'s',d:'Instalação de chuveiro elétrico',u:'un',cost:0,price:120},
+{id:'c4',t:'s',d:'Troca de quadro de distribuição',u:'un',cost:0,price:450},
+{id:'c5',t:'m',d:'Disjuntor monopolar 20A',u:'un',cost:12,price:19},
+{id:'c6',t:'m',d:'Cabo flexível 2,5 mm²',u:'m',cost:3.2,price:5},
+{id:'c7',t:'m',d:'Tomada 10A com placa',u:'un',cost:11,price:18}]};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D));return true}catch(e){return false}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+if(!D.v2){D.v2=1;D.cfg.pix=D.cfg.pix||'';D.cfg.city=D.cfg.city||'';
+ [{t:'s',d:'Ligação nova de energia (mão de obra)',u:'un',cost:0,price:380},{t:'s',d:'Montagem de padrão de entrada monofásico',u:'un',cost:0,price:650},{t:'s',d:'Montagem de padrão de entrada trifásico',u:'un',cost:0,price:950},{t:'s',d:'Religação e teste de medição',u:'un',cost:0,price:140},{t:'m',d:'Caixa de medição policarbonato',u:'un',cost:85,price:130},{t:'m',d:'Haste de aterramento 2,4 m',u:'un',cost:38,price:60},{t:'m',d:'Disjuntor geral 40A',u:'un',cost:32,price:52}].forEach(x=>D.cat.push({id:uid(),...x}))}
+const TPL=[
+{n:'Ligação nova residencial',title:'Ligação nova de energia',i:[['Visita técnica e diagnóstico','s',1,90,0],['Ligação nova de energia (mão de obra)','s',1,380,0],['Disjuntor geral 40A','m',1,52,32],['Cabo flexível 2,5 mm²','m',10,5,3.2]]},
+{n:'Padrão de entrada monofásico',title:'Montagem de padrão de entrada monofásico',i:[['Montagem de padrão de entrada monofásico','s',1,650,0],['Caixa de medição policarbonato','m',1,130,85],['Haste de aterramento 2,4 m','m',1,60,38],['Disjuntor geral 40A','m',1,52,32]]},
+{n:'Religação de energia',title:'Religação de energia',i:[['Religação e teste de medição','s',1,140,0]]},
+{n:'Troca de quadro de distribuição',title:'Troca de quadro e organização dos circuitos',i:[['Troca de quadro de distribuição','s',1,450,0],['Disjuntor monopolar 20A','m',6,19,12]]}];
+const CHK=['Desenergização feita e sinalizada','Ausência de tensão testada','Aterramento temporário instalado, quando aplicável','EPIs conferidos (luvas, capacete, calçado isolante)','Ferramentas isoladas inspecionadas','Área isolada e sinalizada','Cliente informado sobre o serviço','Religação testada e quadro identificado'];
+const sum=o=>o.items.reduce((a,i)=>a+i.q*i.p,0);
+const total=o=>Math.max(0,sum(o)+(+o.travel||0)-(+o.disc||0));
+const profit=o=>o.items.reduce((a,i)=>a+i.q*(i.p-(i.cost||0)),0)+(+o.travel||0)-(+o.disc||0);
+const cli=id=>D.clients.find(c=>c.id===id)||{name:'Sem cliente'};
+D.cfg.reg=D.cfg.reg||'CO';D.cfg.lvl=D.cfg.lvl||'mid';
+const REG={S:['Sul',0],SE:['Sudeste',2],NE:['Nordeste',4],CO:['Centro-Oeste',6],N:['Norte',8]};
+const LV=[['min','Mínimo'],['mid','Médio'],['max','Máximo']];
+const TAB=[
+['Diárias do eletricista','Diária de eletricista experiente (5+ anos)',[250,400,280,450,220,350,270,430,230,380]],
+['Diárias do eletricista','Diária de eletricista intermediário (2 a 4 anos)',[200,350,230,400,180,300,230,380,199,320]],
+['Diárias do eletricista','Diária de eletricista iniciante (até 2 anos)',[150,250,180,280,140,220,170,270,150,240]],
+['Diárias do ajudante','Diária de ajudante experiente',[150,250,170,270,120,200,160,270,130,220]],
+['Diárias do ajudante','Diária de ajudante intermediário',[120,200,140,220,100,170,130,220,110,190]],
+['Diárias do ajudante','Diária de ajudante iniciante',[100,170,120,190,80,150,110,180,90,160]],
+['Instalação completa: casas','Instalação elétrica completa, casa de 4 cômodos (mão de obra)',[2800,4000,3100,4300,2400,3600,2900,4100,2500,3700]],
+['Instalação completa: casas','Instalação elétrica completa, casa de 5 cômodos (mão de obra)',[3500,5000,3800,5300,2800,4200,3300,5000,2900,4200]],
+['Instalação completa: casas','Instalação elétrica completa, casa de 6 cômodos (mão de obra)',[4200,6000,4500,6200,3300,5000,4000,6200,3400,5000]],
+['Instalação completa: sobrados','Instalação elétrica completa, sobrado de 5 cômodos (mão de obra)',[3500,5000,3800,5300,2800,4200,3300,5000,2400,4200]],
+['Instalação completa: sobrados','Instalação elétrica completa, sobrado de 6 cômodos (mão de obra)',[4500,6500,4800,6800,3800,5500,4500,6800,3900,5700]],
+['Instalação completa: sobrados','Instalação elétrica completa, sobrado de 7 cômodos (mão de obra)',[5200,7200,5500,7700,4400,6300,5100,7400,4400,6300]],
+['Instalação completa: sobrados','Instalação elétrica completa, sobrado de 8 cômodos (mão de obra)',[5800,8000,6200,8500,4800,6800,5700,8100,4800,6900]],
+['Instalação completa: sobrados','Instalação elétrica completa, sobrado de 9 cômodos (mão de obra)',[6500,8500,6800,9200,5200,7500,6300,9000,5300,7500]],
+['Instalação completa: sobrados','Instalação elétrica completa, sobrado de 10 cômodos (mão de obra)',[7000,9500,7500,10000,6600,8000,6800,9800,5700,8200]],
+['Quadros elétricos','Instalação de quadro com 16 disjuntores',[600,900,650,1000,500,850,580,950,520,870]],
+['Quadros elétricos','Instalação de quadro com 24 disjuntores',[900,1300,950,1400,800,1200,880,1300,820,1250]],
+['Quadros elétricos','Instalação de quadro com 32 disjuntores',[1200,1600,1300,1800,1000,1500,1150,1700,1050,1550]],
+['Quadros elétricos','Instalação de quadro com 48 disjuntores',[1600,2100,1700,2300,1300,1900,1500,2200,1350,2000]],
+['Quadros elétricos','Instalação de quadro com 50 disjuntores',[1800,2400,1900,2600,1500,2100,1700,2500,1550,2200]],
+['Quadros elétricos','Instalação de quadro com 72 disjuntores',[2400,3000,2600,3300,2000,2700,2300,3100,2100,2800]],
+['Tomadas e interruptores','Instalação de ponto de tomada 127V',[50,100,55,110,45,90,52,105,48,95]],
+['Tomadas e interruptores','Instalação de tomada 220V',[20,50,25,55,18,45,22,52,20,48]],
+['Tomadas e interruptores','Instalação de interruptor simples',[50,80,55,90,45,75,52,85,48,78]],
+['Tomadas e interruptores','Instalação de interruptor paralelo (3 vias)',[40,80,45,90,35,70,42,85,38,75]],
+['Tomadas e interruptores','Instalação de tomada USB',[40,80,45,90,35,70,42,85,38,75]],
+['Iluminação','Instalação de ponto de iluminação (luminária simples)',[60,120,70,130,55,100,65,125,58,115]],
+['Iluminação','Instalação de luminária de teto',[80,150,90,160,70,140,85,155,75,145]],
+['Iluminação','Instalação de arandela de parede',[50,100,55,110,45,90,52,105,48,95]],
+['Iluminação','Instalação de perfil de LED embutido (por metro)',[80,150,85,155,65,135,80,150,60,125]],
+['Iluminação','Troca de lâmpada LED (por unidade)',[10,20,12,22,8,18,11,21,9,18]],
+['Proteção e distribuição','Troca de disjuntor simples',[50,100,55,110,30,60,32,65,28,55]],
+['Proteção e distribuição','Instalação de disjuntor DR (proteção contra choque)',[100,220,125,255,110,230,125,255,110,230]],
+['Chuveiro e acessórios','Troca de chuveiro elétrico',[45,75,55,90,40,70,50,80,35,60]],
+['Chuveiro e acessórios','Troca de condutores do chuveiro elétrico',[80,150,90,160,70,140,85,155,75,145]],
+['Chuveiro e acessórios','Instalação de ventilador de teto',[40,80,45,90,35,70,42,85,38,75]],
+['Chuveiro e acessórios','Instalação de dimmer',[50,100,55,100,45,90,52,105,48,95]],
+['Chuveiro e acessórios','Instalação de sensor de presença',[120,250,130,260,100,220,125,255,110,230]],
+['Chuveiro e acessórios','Instalação de campainha elétrica',[80,150,90,160,70,125,85,145,75,135]],
+['Chuveiro e acessórios','Instalação de interruptor remoto (Wi-Fi/automação)',[80,150,90,160,70,130,85,155,75,140]],
+['Infraestrutura','Passagem de conduíte em parede (por metro)',[15,30,18,35,12,28,16,32,12,25]],
+['Infraestrutura','Instalação de fiação para ar-condicionado',[200,400,220,450,180,350,210,410,null,null]]];
+function tabP(r){const i=REG[D.cfg.reg][1],a=r[2][i],b=r[2][i+1];if(a==null)return null;return D.cfg.lvl==='min'?a:D.cfg.lvl==='max'?b:Math.round((a+b)/2)}
+function tabOpts(){let g='',o='';TAB.forEach((r,x)=>{if(r[0]!==g){if(g)o+='</optgroup>';g=r[0];o+=`<optgroup label="${g}">`}const p=tabP(r);o+=`<option value="${x}" ${p==null?'disabled':''}>${r[1]} · ${p==null?'sem valor nesta região':brl(p)}</option>`});return o+'</optgroup>'}
+function addTab(x){const r=TAB[x];if(!r)return;const p=tabP(r);if(p==null)return;E.items.push({d:r[1],q:1,p,t:'s',cost:0});if(r[0].startsWith('Instalação completa')&&!/mão de obra/.test(E.notes))E.notes+=(E.notes?'\n':'')+'Valor somente de mão de obra. Materiais (fios, disjuntores, tomadas, interruptores e quadro) por conta do cliente.';edit()}
+function tabCard(){let g='',h='';TAB.forEach(r=>{if(r[0]!==g){g=r[0];h+=`<h3 style="margin:14px 0 4px;font-size:17px">${g}</h3>`}const i=REG[D.cfg.reg][1],a=r[2][i],b=r[2][i+1];h+=`<div class="item" style="cursor:default;padding:8px 0"><div>${r[1]}</div><div style="text-align:right;white-space:nowrap"><b>${a==null?'—':brl(tabP(r))}</b>${a==null?'':`<small>${brl(a)} a ${brl(b)}</small>`}</div></div>`});
+ return `<div class="card"><h3>Tabela de preços 2026</h3><div class="row"><div><label>Região</label><select onchange="D.cfg.reg=this.value;save();cat()">${Object.entries(REG).map(([k,v])=>`<option value="${k}" ${D.cfg.reg===k?'selected':''}>${v[0]}</option>`).join('')}</select></div><div><label>Faixa</label><select onchange="D.cfg.lvl=this.value;save();cat()">${LV.map(([k,l])=>`<option value="${k}" ${D.cfg.lvl===k?'selected':''}>${l}</option>`).join('')}</select></div></div><p style="color:var(--mu);font-size:13px">Mínimo: quem está começando e interior do Norte e Nordeste. Médio: Centro-Oeste e capitais do Norte e Nordeste. Máximo: Sudeste e Sul. São referências: você decide o valor final.</p><details><summary style="cursor:pointer;padding:10px 0;font-weight:600">Ver todos os valores</summary>${h}</details></div>`}
+D.mat=D.mat||{};D.exp=D.exp||[];D.buy=D.buy||{};
+const MAT=[
+['Fios e cabos','Cabo flexível 1,5 mm²','m'],['Fios e cabos','Cabo flexível 2,5 mm²','m'],['Fios e cabos','Cabo flexível 4 mm²','m'],['Fios e cabos','Cabo flexível 6 mm²','m'],['Fios e cabos','Cabo flexível 10 mm²','m'],['Fios e cabos','Cabo flexível 16 mm²','m'],['Fios e cabos','Cabo PP 3x2,5 mm²','m'],
+['Disjuntores e proteção','Disjuntor monopolar 10A','un'],['Disjuntores e proteção','Disjuntor monopolar 16A','un'],['Disjuntores e proteção','Disjuntor monopolar 20A','un'],['Disjuntores e proteção','Disjuntor monopolar 25A','un'],['Disjuntores e proteção','Disjuntor monopolar 32A','un'],['Disjuntores e proteção','Disjuntor bipolar 32A','un'],['Disjuntores e proteção','Disjuntor bipolar 50A','un'],['Disjuntores e proteção','Disjuntor bipolar 63A','un'],['Disjuntores e proteção','Disjuntor tripolar 40A','un'],['Disjuntores e proteção','Disjuntor tripolar 63A','un'],['Disjuntores e proteção','Disjuntor DR bipolar 25A 30mA','un'],['Disjuntores e proteção','Disjuntor DR tetrapolar 40A 30mA','un'],['Disjuntores e proteção','DPS 20kA','un'],
+['Quadros e barramentos','Quadro de distribuição de embutir 12 disjuntores','un'],['Quadros e barramentos','Quadro de distribuição de embutir 18 disjuntores','un'],['Quadros e barramentos','Quadro de distribuição de embutir 24 disjuntores','un'],['Quadros e barramentos','Quadro de distribuição de embutir 32 disjuntores','un'],['Quadros e barramentos','Barramento de neutro e terra','un'],['Quadros e barramentos','Barramento pente monofásico','un'],
+['Tomadas e interruptores','Tomada 2P+T 10A com placa','un'],['Tomadas e interruptores','Tomada 2P+T 20A com placa','un'],['Tomadas e interruptores','Interruptor simples com placa','un'],['Tomadas e interruptores','Interruptor paralelo com placa','un'],['Tomadas e interruptores','Tomada USB com placa','un'],['Tomadas e interruptores','Dimmer com placa','un'],['Tomadas e interruptores','Placa cega 4x2','un'],
+['Eletrodutos e caixas','Eletroduto corrugado 3/4 pol','m'],['Eletrodutos e caixas','Eletroduto corrugado 1 pol','m'],['Eletrodutos e caixas','Eletroduto rígido 3/4 pol','barra'],['Eletrodutos e caixas','Curva para eletroduto','un'],['Eletrodutos e caixas','Caixa 4x2 de embutir','un'],['Eletrodutos e caixas','Caixa 4x4 de embutir','un'],['Eletrodutos e caixas','Caixa de passagem','un'],
+['Iluminação','Lâmpada LED 9W','un'],['Iluminação','Lâmpada LED 12W','un'],['Iluminação','Painel LED de embutir 18W','un'],['Iluminação','Plafon LED de sobrepor 24W','un'],['Iluminação','Fita LED','m'],
+['Aterramento e medição','Haste de aterramento 2,4 m','un'],['Aterramento e medição','Cabo verde de aterramento 6 mm²','m'],['Aterramento e medição','Conector de haste','un'],['Aterramento e medição','Caixa de medição policarbonato','un'],
+['Equipamentos','Chuveiro elétrico 5500W','un'],['Equipamentos','Resistência para chuveiro','un'],['Equipamentos','Campainha elétrica','un'],['Equipamentos','Sensor de presença','un'],
+['Consumíveis e fixação','Fita isolante','un'],['Consumíveis e fixação','Fita autofusão','un'],['Consumíveis e fixação','Conector de emenda','un'],['Consumíveis e fixação','Terminais (pacote)','pacote'],['Consumíveis e fixação','Abraçadeiras de nylon (pacote)','pacote'],['Consumíveis e fixação','Buchas e parafusos (kit)','kit']];
+const matP=x=>{const c=+D.mat[x]||0;return c>0?Math.round(c*(1+D.cfg.markup/100)*100)/100:0};
+function matOpts(){let g='',o='';MAT.forEach((r,x)=>{const p=matP(x);if(!p)return;if(r[0]!==g){if(g)o+='</optgroup>';g=r[0];o+=`<optgroup label="${g}">`}o+=`<option value="${x}">${r[1]} · ${brl(p)}</option>`});return g?o+'</optgroup>':o}
+function addMat(x){if(x==='')return;const r=MAT[x],p=matP(x);if(!p)return;E.items.push({d:r[1],q:1,p,t:'m',cost:+D.mat[x]});edit()}
+function matCard(){let g='',h='';MAT.forEach((r,x)=>{if(r[0]!==g){g=r[0];h+=`<h3 style="margin:14px 0 4px;font-size:17px">${g}</h3>`}h+=`<div class="item" style="cursor:default;padding:8px 0;align-items:center"><div>${r[1]}<small>por ${r[2]}</small></div><div style="text-align:right;flex:0 0 120px"><input type="number" min="0" step="any" inputmode="decimal" placeholder="Custo R$" aria-label="Custo de ${r[1]}" value="${D.mat[x]||''}" oninput="D.mat[${x}]=+this.value;save();$('mp${x}').textContent=matP(${x})?brl(matP(${x})):'sem custo'"><small id="mp${x}">${matP(x)?brl(matP(x)):'sem custo'}</small></div></div>`});
+ return `<div class="card"><h3>Lista de materiais</h3><p style="color:var(--mu);font-size:13px">Digite quanto você paga em cada item. O app soma sua margem de ${D.cfg.markup}% (ajustável em Meu perfil) e libera o material para usar nos orçamentos. ${MAT.filter((r,x)=>matP(x)).length} de ${MAT.length} preenchidos.</p><details><summary style="cursor:pointer;padding:10px 0;font-weight:600">Preencher custos</summary>${h}</details></div>`}
+const fmtDT=s=>{const d=new Date(s);return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function sched(){return D.orders.filter(o=>o.sched&&!['concluido','pago','recusado'].includes(o.st)).sort((a,b)=>a.sched<b.sched?-1:1)}
+function agItem(o){const c=cli(o.cid);return `<div class="item" onclick="editOrder('${o.id}')"><div><b>${fmtDT(o.sched)}</b><small>#${o.n} ${esc(o.title||'Sem título')} · ${esc(c.name)}${c.addr?'<br>'+esc(c.addr):''}</small></div><div style="text-align:right"><span class="tag s-${o.st}">${ST[o.st]}</span></div></div>`}
+function agendaCard(){const l=sched().slice(0,3);if(!l.length)return '';return `<div class="card"><h3>Próximos serviços</h3>${l.map(agItem).join('')}<div class="btns"><button class="btn ghost" onclick="go('agenda')">Ver agenda completa</button></div></div>`}
+function agendaV(){const n=new Date(),p=x=>String(x).padStart(2,'0'),td=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`,l=sched(),sec=(t,a,c)=>a.length?`<div class="card"><h3 ${c?`style="color:var(--er)"`:''}>${t}</h3>${a.map(agItem).join('')}</div>`:'',
+ at=l.filter(o=>o.sched.slice(0,10)<td),hj=l.filter(o=>o.sched.slice(0,10)===td),px=l.filter(o=>o.sched.slice(0,10)>td),sem=D.orders.filter(o=>!o.sched&&['aprovado','andamento'].includes(o.st));
+ $('app').innerHTML=(sec('Atrasados',at,1)+sec('Hoje',hj)+sec('Próximos dias',px)+(sem.length?`<div class="card"><h3>Aprovados sem data</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Abra o serviço e defina a data e hora.</p>${list(sem)}</div>`:''))||'<div class="empty">Nenhum serviço agendado. Abra um serviço e defina a data e hora.</div>'}
+function bkBanner(){if(!D.orders.length&&!D.clients.length)return '';if(D.bkAt&&Date.now()-D.bkAt<12096e5)return '';return `<div class="card" style="border-left:6px solid var(--yl)"><b>Faça um backup dos seus dados</b><br><span style="color:var(--mu);font-size:13px">Se o navegador for limpo ou você trocar de celular, tudo some.</span><div class="btns"><button class="btn" onclick="go('cfg')">Fazer backup</button></div></div>`}
+function bkGen(ph){D.bkAt=Date.now();save();const c=JSON.parse(JSON.stringify(D));if(!ph)c.orders.forEach(o=>o.photos=[]);const t=JSON.stringify(c);$('bk').value=t;$('bk').select();copyText(t)}
+function bkRest(){const t=$('bk').value.trim();let n;try{n=JSON.parse(t)}catch(e){toast('Texto de backup inválido');return}
+ if(!n||!Array.isArray(n.orders)||!Array.isArray(n.clients)||!Array.isArray(n.cat)||!n.cfg){toast('Isso não parece um backup do VoltaOS');return}
+ if(!window._rc){window._rc=1;toast('Toque de novo para substituir os dados atuais');setTimeout(()=>window._rc=0,5000);return}
+ window._rc=0;D=n;D.mat=D.mat||{};D.exp=D.exp||[];D.buy=D.buy||{};D.cfg.reg=D.cfg.reg||'CO';D.cfg.lvl=D.cfg.lvl||'mid';save();toast('Backup restaurado');go('dash')}
+function dupOrder(){const o=JSON.parse(JSON.stringify(E));delete o.cd;o.id=uid();o.n=D.seq;o.st='orcamento';o.rec=0;o.photos=[];o.chk={};o.sched='';o.sentAt=0;o.fuAt=0;o.date=new Date().toLocaleDateString('pt-BR');o.title=o.title?o.title+' (cópia)':'';E=o;E.isNew=true;view='edit';render();toast('Cópia criada. Escolha o cliente e salve.')}
+const DAY=864e5;
+function lastC(o){if(o.fuAt||o.sentAt)return Math.max(o.fuAt||0,o.sentAt||0);const p=(o.date||'').split('/');return p.length===3?new Date(+p[2],+p[1]-1,+p[0]).getTime():Date.now()}
+function pend(){const lim=(D.cfg.fu||3)*DAY;return D.orders.filter(o=>o.st==='enviado'&&Date.now()-lastC(o)>=lim).sort((a,b)=>lastC(a)-lastC(b))}
+function fuMsg(o){const c=cli(o.cid),f=D.cfg;return `Olá, ${c.name}! Tudo bem? Aqui é ${f.name||'o eletricista'}. Passando para saber se você conseguiu avaliar o orçamento #${o.n}${o.title?' ('+o.title+')':''}, no valor de ${brl(total(o))}. Se tiver alguma dúvida ou quiser ajustar algo, é só me falar!`}
+function fuSend(id){const o=D.orders.find(x=>x.id===id);if(!o)return;const c=cli(o.cid),p=(c.phone||'').replace(/\D/g,'');o.fuAt=Date.now();save();window.open(`https://wa.me/${p?(p.length<=11?'55'+p:p):''}?text=${encodeURIComponent(fuMsg(o))}`,'_blank');render()}
+function setSt(id,s){const o=D.orders.find(x=>x.id===id);if(!o)return;o.st=s;save();toast(s==='aprovado'?'Marcado como aprovado':'Marcado como recusado');render()}
+function fuCard(){const l=pend();if(!l.length)return '';return `<div class="card" style="border-left:6px solid var(--wn)"><h3>Orçamentos sem resposta</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Sem retorno há ${D.cfg.fu||3} dias ou mais. Um lembrete simpático costuma ajudar a fechar.</p>${l.map(o=>{const c=cli(o.cid),d=Math.floor((Date.now()-lastC(o))/DAY);return `<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div class="row" style="align-items:flex-start"><div style="cursor:pointer" onclick="editOrder('${o.id}')"><b>#${o.n} ${esc(o.title||'Sem título')}</b><small style="display:block;color:var(--mu)">${esc(c.name)} · último contato há ${d} ${d===1?'dia':'dias'}${o.fuAt?' (já cobrado)':''}</small></div><b style="flex:0 0 auto;text-align:right">${brl(total(o))}</b></div><div class="btns" style="margin-top:8px"><button class="btn wa" onclick="fuSend('${o.id}')">Cobrar no WhatsApp</button><button class="btn ghost" style="min-width:90px" onclick="setSt('${o.id}','aprovado')">Aprovou</button><button class="btn ghost" style="min-width:90px" onclick="setSt('${o.id}','recusado')">Recusou</button></div></div>`}).join('')}</div>`}
+const EXC=['Combustível','Ajudante','Ferramentas','Materiais','Alimentação','Outros'];
+const ld=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`};
+let EM=ld().slice(0,7);
+function refM(o){if(o.sched)return o.sched.slice(0,7);const p=(o.date||'').split('/');return p.length===3?`${p[2]}-${p[1].padStart(2,'0')}`:''}
+function recv(o){return o.st==='pago'?total(o):(+o.rec||0)}
+function addExp(){const v=+$('xv').value,d=$('xd').value;if(!(v>0)){toast('Informe o valor');return}if(!d){toast('Informe a data');return}D.exp.push({id:uid(),d,cat:$('xc').value,desc:$('xt').value.trim(),v,oid:$('xo').value});save();EM=d.slice(0,7);expV();toast('Despesa salva')}
+function delExp(id){D.exp=D.exp.filter(x=>x.id!==id);save();expV()}
+function expV(){const L=D.exp.filter(x=>x.d.slice(0,7)===EM).sort((a,b)=>a.d<b.d?1:-1),tot=L.reduce((a,x)=>a+x.v,0),rc=D.orders.filter(o=>refM(o)===EM).reduce((a,o)=>a+recv(o),0),by={},res=rc-tot;L.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.v);
+ $('app').innerHTML=`<div class="card"><label style="margin-top:0">Mês</label><input type="month" value="${EM}" onchange="EM=this.value||EM;expV()"></div>
+ <div class="grid"><div class="stat"><b>${brl(rc)}</b><span>Recebido dos serviços do mês</span></div><div class="stat"><b>${brl(tot)}</b><span>Despesas</span></div><div class="stat hot" style="grid-column:1/-1"><b>${brl(Math.abs(res))}</b><span>${res<0?'Faltou no mês: despesas maiores que o recebido':'Sobrou no mês'}</span></div></div>
+ ${Object.keys(by).length?`<div class="card"><h3>Para onde foi o dinheiro</h3>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin-top:10px"><div class="tot" style="padding:0"><span>${k}</span><span>${brl(v)}</span></div><div style="height:6px;background:var(--bd);border-radius:3px"><div style="height:6px;width:${Math.round(v/tot*100)}%;background:var(--yl);border-radius:3px"></div></div></div>`).join('')}</div>`:''}
+ <div class="card"><h3>Nova despesa</h3><div class="row"><div><label>Data</label><input id="xd" type="date" value="${ld()}"></div><div><label>Valor (R$)</label><input id="xv" type="number" min="0" step="any" inputmode="decimal"></div></div><label>Categoria</label><select id="xc">${EXC.map(c=>`<option>${c}</option>`).join('')}</select><label>Descrição (opcional)</label><input id="xt" placeholder="Ex.: Gasolina para ir à obra"><label>Serviço relacionado (opcional)</label><select id="xo"><option value="">Nenhum</option>${D.orders.slice().reverse().map(o=>`<option value="${o.id}">#${o.n} ${esc(o.title||'Sem título')}</option>`).join('')}</select><div class="btns"><button class="btn" onclick="addExp()">Salvar despesa</button></div></div>
+ <div class="card"><h3>Despesas do mês</h3>${L.length?L.map(x=>{const o=D.orders.find(y=>y.id===x.oid);return `<div class="item" style="cursor:default"><div><b>${esc(x.desc||x.cat)}</b><small>${x.d.split('-').reverse().slice(0,2).join('/')} · ${x.cat}${o?' · #'+o.n:''}</small></div><div style="display:flex;gap:6px;align-items:center"><b>${brl(x.v)}</b><button class="btn del" aria-label="Excluir despesa" onclick="delExp('${x.id}')">✕</button></div></div>`}).join(''):'<div class="empty">Nenhuma despesa neste mês.</div>'}</div>
+ <p class="empty" style="padding-top:0">O recebido considera os serviços do mês, pela data agendada ou de criação: o valor já recebido, ou o total quando o serviço está como Pago.</p>`}
+function ext(n){const u=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],dz=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],ce=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'],
+ t=x=>{if(x===100)return 'cem';const s=[];if(x>=100)s.push(ce[Math.floor(x/100)]);x%=100;if(x>0)s.push(x<20?u[x]:dz[Math.floor(x/10)]+(x%10?' e '+u[x%10]:''));return s.join(' e ')};
+ const m=Math.floor(n+1e-9),ct=Math.round((n-m)*100);if(!(n>0)||m>=1e6||ct>99)return '';const mil=Math.floor(m/1000),rs=m%1000,p=[];if(mil)p.push(mil===1?'mil':t(mil)+' mil');if(rs)p.push(t(rs));
+ const s=p.length===2?p[0]+(rs<100||rs%100===0?' e ':' ')+p[1]:(p[0]||''),o=[];if(m)o.push(s+(m===1?' real':' reais'));if(ct)o.push(t(ct)+(ct===1?' centavo':' centavos'));return o.join(' e ')}
+let DT='';
+function showDoc(title,paras,sigs,top){const f=D.cfg;DT=`*${title}*\n\n`+paras.join('\n\n');
+ $('doc').innerHTML=`${top||''}<div class="paper"><h2>${esc(f.name||'Eletricista')}</h2><div style="color:#5d7084;font-size:13px">${esc(f.doc)} ${f.phone?'· '+esc(f.phone):''}</div><h3 style="margin-top:18px;font-size:22px;text-align:center">${title}</h3>${paras.map(p=>`<p style="font-size:15px;line-height:1.5">${esc(p)}</p>`).join('')}<div class="sig">${sigs.map(s=>`<div>${esc(s)}</div>`).join('')}</div></div><div class="paper noprint" style="border-top-width:1px"><div class="btns" style="margin:0"><button class="btn wa" onclick="sendDoc()">Enviar por WhatsApp</button><button class="btn ghost" onclick="try{window.print()}catch(e){toast('Use a opção Imprimir do navegador')}">Imprimir ou salvar PDF</button><button class="btn ghost" onclick="$('doc').classList.remove('on')">Voltar</button></div></div>`;$('doc').classList.add('on')}
+function sendDoc(){const c=cli(E.cid),p=(c.phone||'').replace(/\D/g,'');window.open(`https://wa.me/${p?(p.length<=11?'55'+p:p):''}?text=${encodeURIComponent(DT)}`,'_blank')}
+function recibo(v){const o=E,c=cli(o.cid),t=total(o);if(v===undefined)v=(+o.rec>0?+o.rec:t);v=+v||0;const s=Math.max(0,t-Math.max(v,+o.rec||0)),ex=ext(v),
+ top=`<div class="paper noprint" style="border-top-width:1px"><label style="margin-top:0;color:#5d7084">Valor do recibo (R$)</label><input type="number" min="0" step="any" value="${v}" onchange="recibo(this.value)"></div>`;
+ showDoc(`RECIBO Nº ${o.n}`,[`Valor: ${brl(v)}${ex?' ('+ex+')':''}`,`Recebi de ${c.name} a importância acima, referente a ${o.title||'serviços elétricos'} (orçamento nº ${o.n}).`,s>0.004?`Saldo restante do serviço: ${brl(s)}.`:'Serviço quitado.',`${D.cfg.city?D.cfg.city+', ':''}${new Date().toLocaleDateString('pt-BR')}`],[D.cfg.name||'Eletricista responsável','Cliente (opcional)'],top)}
+function garantia(d){const o=E,c=cli(o.cid),f=D.cfg;d=+d||f.gar||90;f.gar=d;save();const sv=o.items.filter(i=>i.t!=='m').map(i=>i.d),
+ top=`<div class="paper noprint" style="border-top-width:1px"><label style="margin-top:0;color:#5d7084">Prazo da garantia (dias)</label><input type="number" min="1" value="${d}" onchange="garantia(this.value)"></div>`;
+ showDoc('TERMO DE GARANTIA',[`${f.name||'O prestador'} garante, pelo prazo de ${d} dias contados da conclusão do serviço, a execução dos trabalhos realizados para ${c.name}${c.addr?' em '+c.addr:''}, referentes ao orçamento nº ${o.n}${o.title?' ('+o.title+')':''}.`,sv.length?`Serviços cobertos: ${sv.join('; ')}.`:'','A garantia cobre defeitos de execução. Não cobre danos por mau uso, alterações ou reparos feitos por terceiros, sobrecargas e descargas atmosféricas, desgaste natural, nem equipamentos e materiais fornecidos pelo cliente.','Recomendação: teste o botão T do disjuntor DR uma vez por mês e mantenha o quadro de distribuição sempre acessível.',`${f.city?f.city+', ':''}${new Date().toLocaleDateString('pt-BR')}`].filter(Boolean),[f.name||'Eletricista responsável','Cliente'],top)}
+function pixQR(){const v=pixV();if(!v)return;const code=pixCode(v);window._pc=code;let svg='';try{const q=qrcode(0,'M');q.addData(code);q.make();svg=q.createSvgTag(4,4)}catch(e){}
+ $('doc').innerHTML=`<div class="paper" style="max-width:420px;text-align:center"><h2>Pague com Pix</h2><div style="font:700 28px 'Archivo Narrow',sans-serif;margin:8px 0">${brl(v)}</div>${svg?`<div class="qrw" style="background:#fff;padding:8px;max-width:300px;margin:0 auto">${svg}</div>`:'<p style="color:#b3261e">Não foi possível gerar o QR Code agora. Use o Pix copia e cola.</p>'}<p style="font-size:14px;color:#5d7084">No app do seu banco, escolha Pix, depois Ler QR Code, e aponte a câmera.</p></div><div class="paper noprint" style="border-top-width:1px;max-width:420px"><div class="btns" style="margin:0"><button class="btn" onclick="copyText(window._pc)">Copiar copia e cola</button><button class="btn ghost" onclick="$('doc').classList.remove('on')">Voltar</button></div></div>`;$('doc').classList.add('on')}
+function buyList(){const m={};D.orders.filter(o=>['aprovado','andamento'].includes(o.st)).forEach(o=>o.items.filter(i=>i.t==='m').forEach(i=>{const k=i.d.trim();m[k]=m[k]||{d:k,q:0,c:0,o:[]};m[k].q+=+i.q||0;m[k].c+=(+i.q||0)*(+i.cost||0);if(!m[k].o.includes(o.n))m[k].o.push(o.n)}));return Object.values(m).sort((a,b)=>a.d.localeCompare(b.d,'pt-BR'))}
+function buyT(i){const x=buyList()[i];if(x){D.buy[x.d]=!D.buy[x.d];save();buyV()}}
+function buyTxt(){return 'Lista de compras:\n'+buyList().filter(x=>!D.buy[x.d]).map(x=>`• ${x.d} — ${x.q}`).join('\n')}
+function buyV(){const L=buyList(),pd=L.filter(x=>!D.buy[x.d]),est=pd.reduce((a,x)=>a+x.c,0);
+ $('app').innerHTML=`<div class="card"><h3>Lista de compras</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Materiais dos serviços aprovados e em execução, somados por item. Marque o que já comprou.</p>${L.length?L.map((x,i)=>`<label class="item" style="align-items:center"><div style="display:flex;gap:12px;align-items:center"><input type="checkbox" style="width:24px;height:24px;flex:0 0 auto" ${D.buy[x.d]?'checked':''} onchange="buyT(${i})"><div style="${D.buy[x.d]?'text-decoration:line-through;opacity:.55':''}">${esc(x.d)}<small>Serviço${x.o.length>1?'s':''} ${x.o.map(n=>'#'+n).join(', ')}</small></div></div><div style="text-align:right;white-space:nowrap"><b>Qtd ${x.q}</b>${x.c>0?`<small>custo ${brl(x.c)}</small>`:''}</div></label>`).join(''):'<div class="empty">Nada para comprar. Quando um serviço com materiais ficar Aprovado, eles aparecem aqui.</div>'}</div>${pd.length?`<div class="card"><div class="tot big" style="border-top:0;margin:0;padding:0"><span>Falta comprar</span><span>${brl(est)}</span></div><p style="color:var(--mu);font-size:13px;margin:4px 0 0">${pd.length} ${pd.length===1?'item':'itens'}, pelo custo que você cadastrou (itens sem custo não entram na soma).</p><div class="btns"><button class="btn" onclick="copyText(buyTxt())">Copiar lista</button><button class="btn wa" onclick="window.open('https://wa.me/?text='+encodeURIComponent(buyTxt()),'_blank')">Enviar por WhatsApp</button></div></div>`:''}${L.some(x=>D.buy[x.d])?`<div class="btns"><button class="btn ghost" onclick="D.buy={};save();buyV()">Desmarcar tudo</button></div>`:''}`}
+const FB_PHONE='';
+function needOb(){return !D.cfg.ob&&!D.orders.length&&!D.clients.length&&!D.cfg.name}
+function obV(){$('app').innerHTML=`<div class="card"><h2 style="font-size:28px">Bem-vindo!</h2><p style="color:var(--mu);margin:6px 0 0">Vamos deixar o app com a sua cara em 1 minuto. Você pode mudar tudo depois em Meu perfil.</p>
+<label>Seu nome ou nome da empresa</label><input id="on" placeholder="Ex.: João Eletricista">
+<label>WhatsApp com DDD</label><input id="op" inputmode="tel">
+<label>Em que região você trabalha?</label><select id="orr">${Object.entries(REG).map(([k,v])=>`<option value="${k}" ${k==='CO'?'selected':''}>${v[0]}</option>`).join('')}</select>
+<label>Há quanto tempo você é eletricista?</label><select id="oe"><option value="min">Até 2 anos</option><option value="mid" selected>De 2 a 4 anos</option><option value="mid">5 anos ou mais</option></select>
+<label>Cidade (usada no Pix e nos documentos)</label><input id="oc">
+<label>Chave Pix (opcional)</label><input id="ox">
+<div class="btns"><button class="btn" onclick="obGo(false)">Começar</button><button class="btn ghost" onclick="obGo(true)">Pular por agora</button></div></div>
+<div class="card"><h3>Primeiros passos</h3><ol style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>Cadastre um cliente em Clientes.</li><li>Em Serviços, toque em Novo orçamento.</li><li>Adicione serviços da Tabela 2026 e seus materiais.</li><li>Toque em Ver e enviar ao cliente.</li></ol><p style="color:var(--mu);font-size:13px;margin:12px 0 0">Este app está em fase de testes. Seus dados ficam salvos só neste aparelho e neste navegador, então faça backup de vez em quando em Meu perfil. Se algo travar ou faltar, use Sugestões no menu.</p></div>`}
+function obGo(skip){if(!skip){const g=id=>$(id).value.trim();D.cfg.name=g('on');D.cfg.phone=g('op');D.cfg.reg=$('orr').value;D.cfg.lvl=$('oe').value;D.cfg.city=g('oc');D.cfg.pix=g('ox')}D.cfg.ob=1;save();go('dash')}
+const FB_FEATS=['Orçamento e envio por WhatsApp','Tabela de preços 2026','Lista de materiais','Pix e QR Code','Agenda','Compras','Despesas','Recibo e garantia','Fotos e checklist NR-10'];
+function fbV(){$('app').innerHTML=`<div class="card"><h3>Sua opinião vale ouro</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Este app está em fase de testes. Leva 2 minutos e ajuda a decidir o que melhorar.</p>
+<label>De 0 a 10, quanto você indicaria este app para outro eletricista?</label><select id="fn">${[...Array(11).keys()].map(n=>`<option ${n===8?'selected':''}>${n}</option>`).join('')}</select>
+<label>O que você mais usou?</label>${FB_FEATS.map(f=>`<label style="display:flex;gap:10px;align-items:center;color:var(--tx);font-size:15px;margin:6px 0"><input type="checkbox" class="fu" value="${f}" style="width:22px;height:22px;flex:0 0 auto">${f}</label>`).join('')}
+<label>O que travou ou ficou confuso?</label><textarea id="ft" rows="3"></textarea>
+<label>O que está faltando?</label><textarea id="ff" rows="3"></textarea>
+<label>Você pagaria por este app?</label><select id="fp"><option>Não sei</option><option>Não</option><option>Talvez</option><option>Sim</option></select>
+<label>Se pagaria, quanto por mês? (R$)</label><input id="fv" type="number" min="0" step="any" inputmode="decimal">
+<div class="btns">${FB_PHONE?'<button class="btn wa" onclick="fbSend(true)">Enviar por WhatsApp</button>':''}<button class="btn ${FB_PHONE?'ghost':''}" onclick="fbSend(false)">Copiar texto</button></div>${FB_PHONE?'':'<p style="color:var(--mu);font-size:13px;margin:10px 0 0">Depois de copiar, envie o texto para quem lhe passou o app.</p>'}</div>`}
+function fbMsg(){const g=id=>$(id).value.trim(),u=[...document.querySelectorAll('.fu:checked')].map(x=>x.value);return `*Sugestão sobre o app (versão piloto)*\nNome: ${D.cfg.name||'-'}\nRegião: ${REG[D.cfg.reg][0]}\nNota (0 a 10): ${$('fn').value}\nMais usou: ${u.join(', ')||'-'}\nTravou ou confuso: ${g('ft')||'-'}\nFalta: ${g('ff')||'-'}\nPagaria: ${$('fp').value}${g('fv')?' (R$ '+g('fv')+'/mês)':''}`}
+function fbSend(w){const t=fbMsg();if(w&&FB_PHONE)window.open(`https://wa.me/${FB_PHONE}?text=${encodeURIComponent(t)}`,'_blank');else copyText(t)}
+let view='dash',filter='todos',E=null;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function menu(o){const n=$('nav'),op=o===undefined?!n.classList.contains('open'):!!o;n.classList.toggle('open',op);$('scrim').classList.toggle('on',op);$('mb').setAttribute('aria-expanded',op);$('mb').setAttribute('aria-label',op?'Fechar menu':'Abrir menu')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(0)});
+function go(v){view=v;E=null;menu(0);render()}
+function render(){
+ const tabs=[['dash','Painel'],['orders','Serviços'],['agenda','Agenda'],['buy','Compras'],['exp','Despesas'],['clients','Clientes'],['cat','Catálogo'],['cfg','Meu perfil'],['fb','Sugestões']];
+ $('nav').innerHTML='<div style="padding:4px 20px 14px;font:700 24px var(--fh)">VoltaOS</div>'+tabs.map(([k,l])=>`<button class="${view===k||(view==='edit'&&k==='orders')||(view==='hist'&&k==='clients')?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+ $('sub').textContent=D.cfg.name||'Orçamentos e ordens de serviço';
+ ({dash,orders,edit,clients,cat,cfg,hist:histV,agenda:agendaV,exp:expV,buy:buyV,ob:obV,fb:fbV})[needOb()?'ob':view]();window.scrollTo(0,0)}
+function dash(){
+ const o=D.orders,sm=s=>o.filter(x=>s.includes(x.st)).reduce((a,x)=>a+total(x),0);
+ const rec=o.filter(x=>['concluido','andamento'].includes(x.st)).reduce((a,x)=>a+Math.max(0,total(x)-(+x.rec||0)),0),fut=sm(['aprovado','andamento']),open=sm(['orcamento','enviado']);
+ const lucro=o.filter(x=>['aprovado','andamento','concluido','pago'].includes(x.st)).reduce((a,x)=>a+profit(x),0);
+ $('app').innerHTML=`${bkBanner()}${fuCard()}${agendaCard()}<div class="grid">
+ <div class="stat hot"><b>${brl(fut)}</b><span>Aprovado, a executar</span></div>
+ <div class="stat"><b>${brl(open)}</b><span>Orçamentos aguardando resposta</span></div>
+ <div class="stat"><b>${brl(rec)}</b><span>Saldo a receber</span></div>
+ <div class="stat"><b>${brl(lucro)}</b><span>Lucro estimado dos fechados</span></div></div>
+ <button class="btn" style="width:100%;margin-bottom:12px" onclick="newOrder()">Novo orçamento</button>
+ <div class="card"><h3>Últimos serviços</h3>${list(o.slice().reverse().slice(0,5))}</div><div class="card" style="text-align:center"><p style="margin:0 0 10px;color:var(--mu)">Está testando o app? Conte o que achou.</p><button class="btn ghost" onclick="go('fb')">Enviar sugestão</button></div>`}
+function list(a){return a.length?a.map(x=>`<div class="item" onclick="editOrder('${x.id}')"><div><b>#${x.n} ${esc(x.title||'Sem título')}</b><small>${esc(cli(x.cid).name)} · ${x.date}</small></div><div style="text-align:right"><b>${brl(total(x))}</b><br><span class="tag s-${x.st}">${ST[x.st]}</span></div></div>`).join(''):'<div class="empty">Nenhum serviço ainda. Crie o primeiro orçamento.</div>'}
+function orders(){
+ const f=filter==='todos'?D.orders:D.orders.filter(x=>x.st===filter);
+ $('app').innerHTML=`<button class="btn" style="width:100%;margin-bottom:12px" onclick="newOrder()">Novo orçamento</button>
+ <div class="chips">${['todos',...Object.keys(ST)].map(k=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';orders()">${k==='todos'?'Todos':ST[k]}</button>`).join('')}</div>
+ <div class="card">${list(f.slice().reverse())}</div>`}
+function newOrder(cid){
+ if(!D.clients.length){toast('Cadastre um cliente primeiro');return go('clients')}
+ E={id:uid(),n:D.seq,cid:cid||D.clients[0].id,title:'',st:'orcamento',items:[],photos:[],chk:{},rec:0,travel:0,disc:0,notes:'',pay:D.cfg.pay,valid:D.cfg.valid,date:new Date().toLocaleDateString('pt-BR'),isNew:true};
+ view='edit';render()}
+function editOrder(id){E=JSON.parse(JSON.stringify(D.orders.find(x=>x.id===id)));E.photos=E.photos||[];E.chk=E.chk||{};view='edit';render()}
+function edit(){
+ const m=E.items.reduce((a,i)=>a+(i.t==='m'?i.q*i.p:0),0),sv=sum(E)-m;
+ $('app').innerHTML=`<div class="card"><h3>Serviço #${E.n}</h3>
+ <label>Cliente</label><select onchange="E.cid=this.value">${D.clients.map(c=>`<option value="${c.id}" ${c.id===E.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+ <label>O que será feito</label><input value="${esc(E.title)}" placeholder="Ex.: Troca do quadro e novos circuitos" oninput="E.title=this.value">
+ <label>Data e hora do serviço</label><input type="datetime-local" value="${E.sched||''}" onchange="E.sched=this.value"><label>Situação</label><select onchange="E.st=this.value;if(E.st==='enviado')E.sentAt=Date.now()">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===E.st?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="card"><h3>Itens do orçamento</h3><label>Começar de um modelo</label><select onchange="addTpl(this.value)"><option value="">Escolha um modelo…</option>${TPL.map((t,x)=>`<option value="${x}">${t.n}</option>`).join('')}</select><div style="margin-top:10px">${E.items.map((i,x)=>`<div class="line"><input value="${esc(i.d)}" placeholder="Descrição" oninput="E.items[${x}].d=this.value"><input type="number" min="0" step="any" value="${i.q}" aria-label="Quantidade" oninput="E.items[${x}].q=+this.value;tots()"><input type="number" min="0" step="any" value="${i.p}" aria-label="Preço unitário" oninput="E.items[${x}].p=+this.value;tots()"><button class="btn del" aria-label="Remover item" onclick="E.items.splice(${x},1);edit()">✕</button></div>`).join('')||'<div class="empty">Adicione serviços e materiais.</div>'}</div>
+ <label>Faixa de preço da Tabela 2026 (${REG[D.cfg.reg][0]})</label><select onchange="D.cfg.lvl=this.value;save();edit()">${LV.map(([k,l])=>`<option value="${k}" ${D.cfg.lvl===k?'selected':''}>${l}</option>`).join('')}</select><label>Adicionar da Tabela 2026</label><select onchange="addTab(this.value)"><option value="">Escolha um serviço…</option>${tabOpts()}</select><p style="color:var(--mu);font-size:13px;margin:6px 0 0">Sobrado: some 20% a 40% sobre casa do mesmo tamanho. Se for quebrar parede, some 30% a 50%.</p><label>Adicionar material da lista</label><select onchange="addMat(this.value)"><option value="">${MAT.some((r,x)=>matP(x))?'Escolha um material…':'Preencha os custos no Catálogo'}</option>${matOpts()}</select><label>Adicionar do catálogo</label><select onchange="addCat(this.value)"><option value="">Escolha um item…</option>${D.cat.map(c=>`<option value="${c.id}">${c.t==='s'?'Serviço':'Material'} · ${esc(c.d)} · ${brl(c.price)}</option>`).join('')}</select>
+ <div class="btns"><button class="btn ghost" onclick="E.items.push({d:'',q:1,p:0,t:'s',cost:0});edit()">Item avulso</button></div></div>
+ <div class="card"><div class="row"><div><label>Deslocamento (R$)</label><input type="number" min="0" step="any" value="${E.travel}" oninput="E.travel=+this.value;tots()"></div><div><label>Desconto (R$)</label><input type="number" min="0" step="any" value="${E.disc}" oninput="E.disc=+this.value;tots()"></div></div>
+ <label>Forma de pagamento</label><input value="${esc(E.pay)}" oninput="E.pay=this.value">
+ <label>Validade da proposta (dias)</label><input type="number" min="1" value="${E.valid}" oninput="E.valid=+this.value">
+ <label>Observações e garantia</label><textarea rows="3" oninput="E.notes=this.value" placeholder="Ex.: Garantia de 90 dias no serviço. Material de alvenaria por conta do cliente.">${esc(E.notes)}</textarea>
+ <div id="tots" style="margin-top:12px"></div></div>
+ <div class="card"><h3>Checklist de segurança (NR-10)</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 8px">Complemente com a APR da sua empresa quando for exigida.</p>${CHK.map((c,x)=>`<label style="display:flex;gap:10px;align-items:center;color:var(--tx);font-size:15px;margin:6px 0"><input type="checkbox" style="width:22px;height:22px;flex:0 0 auto" ${E.chk[x]?'checked':''} onchange="E.chk[${x}]=this.checked">${c}</label>`).join('')}</div>
+ <div class="card"><h3>Fotos do serviço</h3><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="$('pa').click()">+ Foto antes</button><button class="btn ghost" onclick="$('pd').click()">+ Foto depois</button></div><input id="pa" type="file" accept="image/*" hidden onchange="addPhoto(this,'Antes')"><input id="pd" type="file" accept="image/*" hidden onchange="addPhoto(this,'Depois')"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${E.photos.map((p,x)=>`<div style="position:relative"><img src="${p.s}" alt="${p.k}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"><small style="position:absolute;left:4px;bottom:4px;background:#14263a;color:#fff;padding:1px 6px;border-radius:99px">${p.k}</small><button class="btn del" style="position:absolute;top:2px;right:2px;background:#fff" aria-label="Remover foto" onclick="E.photos.splice(${x},1);edit()">✕</button></div>`).join('')}</div></div>
+ <div class="card"><h3>Recebimento e Pix</h3><div class="row"><div><label>Já recebido (R$)</label><input type="number" min="0" step="any" value="${E.rec||0}" oninput="E.rec=+this.value;tots()"></div><div><label>Cobrar via Pix (R$)</label><input id="pxv" type="number" min="0" step="any" value="${Math.max(0,total(E)-(E.rec||0)).toFixed(2)}"></div></div><div class="btns"><button class="btn ghost" onclick="copyPix()">Copiar Pix copia e cola</button><button class="btn wa" onclick="sendPix()">Cobrar por WhatsApp</button><button class="btn ghost" onclick="pixQR()">Mostrar QR Code</button></div><div class="btns"><button class="btn ghost" onclick="recibo()">Gerar recibo</button><button class="btn ghost" onclick="garantia()">Termo de garantia</button></div></div>
+ <div class="btns"><button class="btn" onclick="saveOrder()">Salvar</button><button class="btn wa" onclick="saveOrder(true)">Ver e enviar ao cliente</button></div>
+ ${E.isNew?'':`<div class="btns"><button class="btn ghost" onclick="dupOrder()">Duplicar serviço</button><button class="btn ghost" style="color:var(--er)" onclick="delOrder()">${E.cd?'Toque de novo para excluir':'Excluir serviço'}</button>${E.cd?'<button class="btn ghost" onclick="E.cd=0;edit()">Cancelar</button>':''}</div>`}`;tots()}
+function tots(){const m=E.items.reduce((a,i)=>a+(i.t==='m'?i.q*i.p:0),0),s=sum(E)-m;
+ $('tots').innerHTML=`<div class="tot"><span>Mão de obra</span><span>${brl(s)}</span></div><div class="tot"><span>Materiais</span><span>${brl(m)}</span></div>${+E.travel?`<div class="tot"><span>Deslocamento</span><span>${brl(E.travel)}</span></div>`:''}${+E.disc?`<div class="tot"><span>Desconto</span><span>− ${brl(E.disc)}</span></div>`:''}<div class="tot big"><span>Total</span><span>${brl(total(E))}</span></div>${+E.rec?`<div class="tot"><span>Já recebido</span><span>− ${brl(E.rec)}</span></div><div class="tot"><b>Saldo a receber</b><b>${brl(Math.max(0,total(E)-E.rec))}</b></div>`:''}<div class="tot" style="color:var(--mu);font-size:13px"><span>Seu lucro estimado (só você vê)</span><span>${brl(profit(E))}</span></div>`}
+function addTpl(x){const t=TPL[x];if(!t)return;if(!E.title)E.title=t.title;t.i.forEach(([d,tp,q,p,c])=>E.items.push({d,q,p,t:tp,cost:c}));edit()}
+function addPhoto(inp,k){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);E.photos.push({k,s:c.toDataURL('image/jpeg',.6)});edit()};im.src=r.result};r.readAsDataURL(f)}
+function pixCode(v){const f=D.cfg,a=s=>String(s).normalize('NFD').replace(/[^\x20-\x7e]/g,'').toUpperCase(),t=(i,x)=>i+String(x.length).padStart(2,'0')+x;
+ const p=t('00','01')+t('01','11')+t('26',t('00','br.gov.bcb.pix')+t('01',f.pix.trim()))+t('52','0000')+t('53','986')+t('54',(+v).toFixed(2))+t('58','BR')+t('59',a(f.name||'ELETRICISTA').slice(0,25))+t('60',a(f.city||'BRASIL').slice(0,15))+t('62',t('05','***'))+'6304';
+ let c=0xFFFF;for(let i=0;i<p.length;i++){c^=p.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}
+ return p+c.toString(16).toUpperCase().padStart(4,'0')}
+function pixV(){const v=+$('pxv').value;if(!D.cfg.pix){toast('Cadastre sua chave Pix em Meu perfil');return 0}if(!(v>0)){toast('Informe o valor');return 0}return v}
+function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),fb)}catch(e){fb()}
+ function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiado')}catch(e){toast('Não foi possível copiar')}a.remove()}}
+function copyPix(){const v=pixV();if(v)copyText(pixCode(v))}
+function sendPix(){const v=pixV();if(!v)return;const c=cli(E.cid),p=(c.phone||'').replace(/\D/g,''),t=`Olá, ${c.name}! Segue o Pix do serviço #${E.n}: ${brl(v)}.\n\nPix copia e cola:\n${pixCode(v)}\n\nChave Pix: ${D.cfg.pix}`;
+ window.open(`https://wa.me/${p?(p.length<=11?'55'+p:p):''}?text=${encodeURIComponent(t)}`,'_blank')}
+function addCat(id){const c=D.cat.find(x=>x.id===id);if(!c)return;E.items.push({d:c.d,q:1,p:c.price,t:c.t,cost:c.cost});edit()}
+function saveOrder(prev){
+ if(!E.items.length){toast('Adicione ao menos um item');return}
+ const i=D.orders.findIndex(x=>x.id===E.id),o={...E};delete o.isNew;delete o.cd;
+ if(i<0){D.orders.push(o);D.seq++}else D.orders[i]=o;
+ E.isNew=false;if(!save()){toast('Memória cheia: remova algumas fotos');return}if(prev)return preview();toast('Salvo');go('orders')}
+function delOrder(){if(!E.cd){E.cd=1;edit();return}D.orders=D.orders.filter(x=>x.id!==E.id);save();toast('Serviço excluído');go('orders')}
+function msg(o){const c=cli(o.cid),f=D.cfg;
+ return `*Orçamento #${o.n}${f.name?' · '+f.name:''}*\nOlá, ${c.name}! Segue a proposta:\n\n${o.title?o.title+'\n\n':''}${o.items.map(i=>`• ${i.d} (${i.q}x) ${brl(i.q*i.p)}`).join('\n')}${+o.travel?`\n• Deslocamento ${brl(o.travel)}`:''}${+o.disc?`\n• Desconto − ${brl(o.disc)}`:''}\n\n*Total: ${brl(total(o))}*\nPagamento: ${o.pay}\nValidade: ${o.valid} dias${o.notes?'\n\n'+o.notes:''}${f.phone?'\n\nContato: '+f.phone:''}`}
+function preview(){const o=E,c=cli(o.cid),f=D.cfg;
+ $('doc').innerHTML=`<div class="paper"><h2>${esc(f.name||'Orçamento de serviços elétricos')}</h2><div style="color:#5d7084;font-size:13px">${esc(f.doc)} ${f.phone?'· '+esc(f.phone):''}</div>
+ <h3 style="margin-top:18px;font-size:20px">Orçamento #${o.n}</h3><div style="font-size:14px;margin-top:4px"><b>Cliente:</b> ${esc(c.name)}${c.addr?'<br><b>Local:</b> '+esc(c.addr):''}<br><b>Data:</b> ${o.date} · <b>Validade:</b> ${o.valid} dias</div>
+ ${o.title?`<p><b>Serviço:</b> ${esc(o.title)}</p>`:''}
+ <table><tr><th>Descrição</th><th class="r">Qtd</th><th class="r">Unit.</th><th class="r">Subtotal</th></tr>${o.items.map(i=>`<tr><td>${esc(i.d)}</td><td class="r">${i.q}</td><td class="r">${brl(i.p)}</td><td class="r">${brl(i.q*i.p)}</td></tr>`).join('')}${+o.travel?`<tr><td colspan="3">Deslocamento</td><td class="r">${brl(o.travel)}</td></tr>`:''}${+o.disc?`<tr><td colspan="3">Desconto</td><td class="r">− ${brl(o.disc)}</td></tr>`:''}</table>
+ <div style="text-align:right;font:700 24px 'Archivo Narrow',sans-serif">Total: ${brl(total(o))}</div>
+ <p style="font-size:14px"><b>Pagamento:</b> ${esc(o.pay)}</p>${o.notes?`<p style="font-size:14px"><b>Observações:</b> ${esc(o.notes)}</p>`:''}
+ ${f.pix?`<p style="font-size:14px"><b>Chave Pix:</b> ${esc(f.pix)}</p>`:''}
+ ${CHK.some((c,x)=>o.chk&&o.chk[x])?`<p style="font-size:14px"><b>Segurança (NR-10):</b> ${CHK.filter((c,x)=>o.chk[x]).length} de ${CHK.length} verificações feitas: ${CHK.filter((c,x)=>o.chk[x]).join('; ')}.</p>`:''}
+ ${(o.photos||[]).length?`<p style="font-size:14px;margin-bottom:6px"><b>Registro fotográfico</b></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${o.photos.map(p=>`<figure style="margin:0"><img src="${p.s}" alt="${p.k}" style="width:100%;aspect-ratio:1;object-fit:cover"><figcaption style="font-size:12px;color:#5d7084">${p.k}</figcaption></figure>`).join('')}</div>`:''}
+ <div class="sig"><div>${esc(f.name||'Eletricista responsável')}</div><div>Aprovação do cliente</div></div></div>
+ <div class="paper noprint" style="border-top-width:1px"><div class="btns" style="margin:0"><button class="btn wa" onclick="sendWA()">Enviar por WhatsApp</button><button class="btn" onclick="copyMsg()">Copiar texto</button><button class="btn ghost" onclick="try{window.print()}catch(e){toast('Use a opção Imprimir do navegador')}">Imprimir ou salvar PDF</button><button class="btn ghost" onclick="$('doc').classList.remove('on')">Voltar</button></div></div>`;
+ $('doc').classList.add('on')}
+function sendWA(){const c=cli(E.cid),t=encodeURIComponent(msg(E)),p=(c.phone||'').replace(/\D/g,'');
+ if(E.st==='orcamento'){E.st='enviado';E.sentAt=Date.now();const i=D.orders.findIndex(x=>x.id===E.id);if(i>=0){D.orders[i].st='enviado';D.orders[i].sentAt=E.sentAt;save()}}
+ window.open(`https://wa.me/${p?(p.length<=11?'55'+p:p):''}?text=${t}`,'_blank')}
+function copyMsg(){const t=msg(E);try{navigator.clipboard.writeText(t).then(()=>toast('Texto copiado'),fb)}catch(e){fb()}
+ function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Texto copiado')}catch(e){toast('Não foi possível copiar')}a.remove()}}
+function clients(){
+ $('app').innerHTML=`<div class="card"><h3>Novo cliente</h3><label>Nome</label><input id="cn"><label>WhatsApp (com DDD)</label><input id="cp" inputmode="tel"><label>Endereço do serviço</label><input id="ca">
+ <div class="btns"><button class="btn" onclick="addClient()">Salvar cliente</button></div></div>
+ <div class="card"><h3>Clientes</h3>${D.clients.length?D.clients.map(c=>`<div class="item" onclick="hist('${c.id}')"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${D.orders.filter(o=>o.cid===c.id).length} serviços</small></div><button class="btn del" aria-label="Excluir cliente" onclick="event.stopPropagation();delClient('${c.id}')">✕</button></div>`).join(''):'<div class="empty">Cadastre seu primeiro cliente para montar um orçamento.</div>'}</div>`}
+let HC=null;
+function hist(id){HC=id;view='hist';render()}
+function histV(){const c=D.clients.find(x=>x.id===HC);if(!c)return go('clients');const os=D.orders.filter(o=>o.cid===HC),fat=os.filter(o=>['concluido','pago'].includes(o.st)).reduce((a,o)=>a+total(o),0);
+ $('app').innerHTML=`<button class="btn ghost" onclick="go('clients')">← Clientes</button><div class="card" style="margin-top:12px"><h3>${esc(c.name)}</h3><div style="color:var(--mu)">${esc(c.phone)}${c.addr?'<br>'+esc(c.addr):''}</div><div class="grid" style="margin:12px 0 0"><div class="stat"><b>${os.length}</b><span>Serviços</span></div><div class="stat"><b>${brl(fat)}</b><span>Faturado</span></div></div><div class="btns"><button class="btn" onclick="newOrder('${c.id}')">Novo orçamento</button></div></div><div class="card"><h3>Histórico</h3>${list(os.slice().reverse())}</div>`}
+function addClient(){const n=$('cn').value.trim();if(!n){toast('Informe o nome');return}
+ D.clients.push({id:uid(),name:n,phone:$('cp').value.trim(),addr:$('ca').value.trim()});save();clients();toast('Cliente salvo')}
+function delClient(id){if(D.orders.some(o=>o.cid===id)){toast('Cliente tem serviços ligados');return}D.clients=D.clients.filter(c=>c.id!==id);save();clients()}
+function cat(){
+ $('app').innerHTML=`${tabCard()}${matCard()}<div class="card"><h3>Novo item</h3><label>Tipo</label><select id="gt"><option value="s">Serviço (mão de obra)</option><option value="m">Material</option></select>
+ <label>Descrição</label><input id="gd"><div class="row"><div><label>Unidade</label><input id="gu" value="un"></div><div><label>Custo (R$)</label><input id="gc" type="number" min="0" step="any" oninput="$('gp').value=(this.value*(1+D.cfg.markup/100)).toFixed(2)"></div><div><label>Preço (R$)</label><input id="gp" type="number" min="0" step="any"></div></div>
+ <p style="color:var(--mu);font-size:13px;margin:8px 0 0">O preço sugere o custo mais ${D.cfg.markup}% de margem. Você pode ajustar.</p>
+ <div class="btns"><button class="btn" onclick="addItem()">Salvar item</button></div></div>
+ <div class="card"><h3>Catálogo</h3>${D.cat.map(c=>`<div class="item" style="cursor:default"><div><b>${esc(c.d)}</b><small>${c.t==='s'?'Serviço':'Material'} · por ${esc(c.u)}${c.cost?' · custo '+brl(c.cost):''}</small></div><div style="display:flex;gap:6px;align-items:center"><b>${brl(c.price)}</b><button class="btn del" aria-label="Excluir item" onclick="D.cat=D.cat.filter(x=>x.id!=='${c.id}');save();cat()">✕</button></div></div>`).join('')}</div>`}
+function addItem(){const d=$('gd').value.trim();if(!d){toast('Informe a descrição');return}
+ D.cat.push({id:uid(),t:$('gt').value,d,u:$('gu').value||'un',cost:+$('gc').value||0,price:+$('gp').value||0});save();cat();toast('Item salvo')}
+function cfg(){const f=D.cfg;
+ $('app').innerHTML=`<div class="card"><h3>Dados que aparecem no orçamento</h3><label>Seu nome ou empresa</label><input value="${esc(f.name)}" oninput="D.cfg.name=this.value;save()">
+ <label>CPF ou CNPJ</label><input value="${esc(f.doc)}" oninput="D.cfg.doc=this.value;save()"><label>WhatsApp de contato</label><input value="${esc(f.phone)}" inputmode="tel" oninput="D.cfg.phone=this.value;save()">
+ <label>Chave Pix (CPF, CNPJ, telefone, e-mail ou aleatória)</label><input value="${esc(f.pix)}" oninput="D.cfg.pix=this.value;save()"><label>Cidade (usada no Pix)</label><input value="${esc(f.city)}" oninput="D.cfg.city=this.value;save()"><label>Margem padrão sobre materiais (%)</label><input type="number" min="0" value="${f.markup}" oninput="D.cfg.markup=+this.value;save()">
+ <label>Validade padrão (dias)</label><input type="number" min="1" value="${f.valid}" oninput="D.cfg.valid=+this.value;save()">
+ <label>Lembrar de orçamento sem resposta após (dias)</label><input type="number" min="1" value="${f.fu||3}" oninput="D.cfg.fu=+this.value||3;save()"><label>Pagamento padrão</label><input value="${esc(f.pay)}" oninput="D.cfg.pay=this.value;save()"></div>
+ <div class="card"><h3>Backup dos dados</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 8px">Gere o backup, copie o texto e guarde no WhatsApp, e-mail ou bloco de notas. Para restaurar, cole o texto no campo e toque em Restaurar. Restaurar substitui todos os dados atuais.</p><textarea id="bk" rows="4" style="font-size:12px" placeholder="O backup aparece aqui. Para restaurar, cole aqui."></textarea><div class="btns"><button class="btn" onclick="bkGen(false)">Gerar backup (sem fotos)</button><button class="btn ghost" onclick="bkGen(true)">Backup completo (com fotos)</button><button class="btn ghost" onclick="bkRest()">Restaurar</button></div>${D.bkAt?`<p style="color:var(--mu);font-size:13px;margin:10px 0 0">Último backup: ${new Date(D.bkAt).toLocaleDateString('pt-BR')}</p>`:''}</div>
+ <p class="empty">Os dados ficam salvos neste aparelho, no navegador.</p>`}
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
