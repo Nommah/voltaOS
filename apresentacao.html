@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoltaOS · Orçamento profissional para eletricista</title>
+<meta name="description" content="Faça orçamentos profissionais em minutos, direto do celular. Tabela de preços por região, materiais, Pix e WhatsApp. Feito por eletricista, para eletricista.">
+<meta property="og:title" content="VoltaOS · Orçamento profissional para eletricista">
+<meta property="og:description" content="Orçamento, ordem de serviço, agenda e Pix no celular. Grátis durante o piloto, sem cadastro.">
+<meta name="theme-color" content="#14304d">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f9;--sf:#fff;--tx:#14263a;--mu:#5d7084;--bd:#d3dce5;--pr:#14304d;--yl:#f2b705;--fh:'Archivo Narrow','Arial Narrow',sans-serif;--fb:'IBM Plex Sans',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1823;--sf:#16263a;--tx:#e6edf4;--mu:#93a6ba;--bd:#27405a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.55 var(--fb)}
+h1,h2,h3{font-family:var(--fh);margin:0;line-height:1.1}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+.hero{background:var(--pr);color:#fff;padding:44px 0 56px;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:repeating-linear-gradient(-45deg,var(--yl) 0 14px,#14263a 14px 28px)}
+.hero .w{display:grid;gap:32px;align-items:center}
+@media(min-width:800px){.hero .w{grid-template-columns:1.15fr .85fr}}
+.tag{display:inline-block;background:var(--yl);color:#14263a;font:700 13px var(--fb);padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.hero h1{font-size:clamp(34px,7vw,56px)}
+.hero p{font-size:19px;opacity:.9;margin:14px 0 0;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;text-decoration:none;font:600 17px var(--fb);padding:14px 22px;border-radius:10px;border:2px solid var(--yl)}
+.btn.y{background:var(--yl);color:#14263a}.btn.o{color:#fff}.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.small{font-size:14px;opacity:.8;margin-top:12px}
+.phone{background:#fff;color:#14263a;border-radius:26px;border:7px solid #0b1b2c;padding:18px;max-width:330px;margin:0 auto;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.phone h3{font-size:22px;color:#14304d;border-top:6px solid var(--yl);padding-top:10px}
+.phone .r{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d3dce5;padding:8px 0;font-size:15px}
+.phone .t{display:flex;justify-content:space-between;font:700 22px var(--fh);padding-top:12px}
+.phone small{display:block;color:#5d7084;font-size:12px;margin-top:10px}
+section{padding:48px 0}h2{font-size:clamp(28px,5vw,38px);margin-bottom:8px}
+.sub{color:var(--mu);margin:0 0 24px}
+.g{display:grid;gap:14px}@media(min-width:700px){.g{grid-template-columns:repeat(3,1fr)}}
+.c{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:18px}
+.c h3{font-size:21px;margin-bottom:6px}.c p{margin:0;color:var(--mu);font-size:15.5px}
+.n{font:700 26px var(--fh);background:var(--yl);color:#14263a;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px}
+.band{background:var(--pr);color:#fff;text-align:center}.band p{max-width:34em;margin:8px auto 0;opacity:.9}
+details{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;color:var(--mu)}
+footer{padding:28px 0;text-align:center;color:var(--mu);font-size:14px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.wa{display:none}.wa.on{display:inline-block}
+</style></head><body>
+<header class="hero"><div class="w"><div>
+<span class="tag">Fase de testes · grátis</span>
+<h1>Orçamento profissional em minutos, direto do celular</h1>
+<p>Feito por eletricista, para eletricista. Preços por região, materiais com a sua margem, envio por WhatsApp e cobrança por Pix.</p>
+<div class="cta"><a class="btn y" href="./">Testar grátis agora</a><a class="btn wa" id="wa1" href="#">Quero participar do piloto</a></div>
+<div class="small">Sem cadastro e sem baixar nada. Abre no navegador do celular.</div></div>
+<div class="phone" aria-label="Exemplo de orçamento"><h3>Orçamento #12</h3>
+<div class="r"><span>Troca de chuveiro elétrico</span><b>R$ 80,00</b></div>
+<div class="r"><span>Ponto de tomada 127V</span><b>R$ 105,00</b></div>
+<div class="r"><span>Disjuntor bipolar 32A</span><b>R$ 48,00</b></div>
+<div class="t"><span>Total</span><span>R$ 233,00</span></div>
+<small>Exemplo ilustrativo. Pagamento por Pix, validade e garantia no documento.</small></div></div></header>
+
+<section><div class="w"><h2>Tudo que o eletricista precisa para orçar</h2><p class="sub">Pensado para o dia a dia de quem trabalha na rua, com pouco tempo e muito serviço.</p>
+<div class="g">
+<div class="c"><h3>Tabela de preços por região</h3><p>Mais de 40 serviços com valores mínimo, médio e máximo para a sua região. Chega de orçar no chute.</p></div>
+<div class="c"><h3>Materiais com a sua margem</h3><p>Cadastre o que você paga e o app calcula o preço de venda e o seu lucro em cada orçamento.</p></div>
+<div class="c"><h3>Envio por WhatsApp</h3><p>Orçamento limpo e organizado, pronto para o cliente aprovar. Com lembrete para cobrar quem não respondeu.</p></div>
+<div class="c"><h3>Pix e QR Code</h3><p>Gere o Pix copia e cola ou o QR Code com o valor certo, na hora, na casa do cliente.</p></div>
+<div class="c"><h3>Agenda, compras e despesas</h3><p>Veja os serviços do dia, a lista de materiais para comprar e quanto realmente sobrou no mês.</p></div>
+<div class="c"><h3>Recibo, garantia e segurança</h3><p>Recibo e termo de garantia em segundos, fotos de antes e depois e checklist de segurança NR-10.</p></div>
+</div></div></section>
+
+<section style="padding-top:0"><div class="w"><h2>Como funciona</h2><p class="sub">Do primeiro toque ao orçamento enviado.</p>
+<div class="g"><div class="c"><div class="n">1</div><h3>Cadastre o cliente</h3><p>Nome, WhatsApp e endereço do serviço.</p></div>
+<div class="c"><div class="n">2</div><h3>Monte o orçamento</h3><p>Escolha serviços da tabela e materiais, ajuste o valor e defina a forma de pagamento.</p></div>
+<div class="c"><div class="n">3</div><h3>Envie e acompanhe</h3><p>Mande por WhatsApp, acompanhe a resposta, agende e cobre por Pix.</p></div></div></div></section>
+
+<section class="band"><div class="w"><h2>Vem testar com a gente</h2><p>Estamos em fase de testes e queremos a opinião de quem vive a profissão. Durante o piloto o app é grátis.</p>
+<div class="cta" style="justify-content:center"><a class="btn y" href="./">Abrir o app</a><a class="btn wa" id="wa2" href="#">Quero participar do piloto</a></div></div></section>
+
+<section><div class="w"><h2>Perguntas frequentes</h2><p class="sub">&nbsp;</p>
+<details><summary>Preciso baixar ou criar conta?</summary><p>Não. Abra o link no navegador do celular. Dá para adicionar à tela inicial e usar como um aplicativo.</p></details>
+<details><summary>É grátis?</summary><p>Durante o piloto, sim. No futuro haverá um plano grátis e um plano pago com mais recursos. Quem testa agora terá condição especial.</p></details>
+<details><summary>Onde ficam os meus dados?</summary><p>Ficam só no seu celular, no navegador. Por isso o app tem backup: de vez em quando gere e guarde o texto do backup em Meu perfil.</p></details>
+<details><summary>Os preços da tabela valem para a minha cidade?</summary><p>São referências por região, com faixa de mínimo a máximo. Você escolhe a faixa e pode ajustar qualquer valor. O preço final é sempre seu.</p></details>
+<details><summary>Funciona sem internet?</summary><p>A maior parte do app sim, depois de aberto uma vez. O QR Code do Pix e as fontes precisam de internet.</p></details></div></section>
+
+<footer><div class="w">Feito por eletricista, para eletricista.</div></footer>
+<script>
+// Troque o número abaixo (com DDI e DDD, só números, ex.: 5562999999999) para ativar os botões de WhatsApp.
+const WA_PHONE='';
+const MSG='Olá! Quero participar do piloto do app de orçamentos para eletricistas.';
+if(WA_PHONE){['wa1','wa2'].forEach(id=>{const a=document.getElementById(id);a.href='https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(MSG);a.target='_blank';a.rel='noopener';a.classList.add('on')})}
+</script></body></html>
