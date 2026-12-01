@@ -173,7 +173,7 @@ function bkRest(){const t=$('bk').value.trim();let n;try{n=JSON.parse(t)}catch(e
  if(!n||!Array.isArray(n.orders)||!Array.isArray(n.clients)||!Array.isArray(n.cat)||!n.cfg){toast('Isso não parece um backup do VoltaOS');return}
  if(!window._rc){window._rc=1;toast('Toque de novo para substituir os dados atuais');setTimeout(()=>window._rc=0,5000);return}
  window._rc=0;const old=D;D=n;D.mat=D.mat||{};D.exp=D.exp||[];D.buy=D.buy||{};D.cfg.reg=D.cfg.reg||'CO';D.cfg.lvl=D.cfg.lvl||'mid';mig3();if(!save()){D=old;toast('Não foi possível gravar o backup. Seus dados atuais foram mantidos.');return}toast('Backup restaurado');go('dash')}
-function dupOrder(){const o=JSON.parse(JSON.stringify(E));delete o.cd;o.id=uid();o.n=D.seq;o.st='orcamento';o.rec=0;o.pays=[];o.photos=[];o.chk={};o.sched='';o.sentAt=0;o.fuAt=0;o.date=new Date().toLocaleDateString('pt-BR');o.title=o.title?o.title+' (cópia)':'';E=o;E.isNew=true;view='edit';render();toast('Cópia criada. Escolha o cliente e salve.')}
+function dupOrder(){if(!gate())return;const o=JSON.parse(JSON.stringify(E));delete o.cd;o.id=uid();o.n=D.seq;o.st='orcamento';o.rec=0;o.pays=[];o.photos=[];o.chk={};o.sched='';o.sentAt=0;o.fuAt=0;o.date=new Date().toLocaleDateString('pt-BR');o.title=o.title?o.title+' (cópia)':'';E=o;E.isNew=true;view='edit';render();toast('Cópia criada. Escolha o cliente e salve.')}
 const DAY=864e5;
 function lastC(o){if(o.fuAt||o.sentAt)return Math.max(o.fuAt||0,o.sentAt||0);const p=(o.date||'').split('/');return p.length===3?new Date(+p[2],+p[1]-1,+p[0]).getTime():Date.now()}
 function pend(){const lim=(D.cfg.fu||3)*DAY;return D.orders.filter(o=>o.st==='enviado'&&Date.now()-lastC(o)>=lim).sort((a,b)=>lastC(a)-lastC(b))}
@@ -253,21 +253,37 @@ function buyV2(){const L=buyList(),nm=new Set(L.map(x=>x.d));let ch=0;Object.key
  const rows=L.map((x,i)=>({x,i,b:bq(x),f:x.q-bq(x)})),pd=rows.filter(r=>r.f>0),est=pd.reduce((a,r)=>a+(r.x.q?r.x.c*r.f/r.x.q:0),0);
  $('app').innerHTML=`<div class="card"><h3>Lista de compras</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Materiais dos serviços aprovados e em execução, somados por item. Registre a quantidade que já comprou: se entrar outro serviço, a lista mostra só o que ainda falta.</p>${rows.length?rows.map(r=>`<div class="item" style="cursor:default;align-items:center"><div style="${r.f===0?'opacity:.6':''}"><b>${esc(r.x.d)}</b><small>Serviço${r.x.o.length>1?'s':''} ${r.x.o.map(n=>'#'+n).join(', ')}</small><small>Precisa ${r.x.q} · comprado ${r.b} · <b>falta ${r.f}</b></small></div><div style="display:flex;gap:6px;align-items:center;flex:0 0 auto"><button class="btn ghost" aria-label="Diminuir comprado" style="padding:8px 12px" onclick="buyAdj(${r.i},-1)">−</button><button class="btn ghost" aria-label="Aumentar comprado" style="padding:8px 12px" onclick="buyAdj(${r.i},1)">+</button><button class="btn ghost" style="padding:8px 10px" onclick="buyAll(${r.i})">Tudo</button></div></div>`).join(''):'<div class="empty">Nada para comprar. Quando um serviço com materiais ficar Aprovado, eles aparecem aqui.</div>'}</div>${pd.length?`<div class="card"><div class="tot big" style="border-top:0;margin:0;padding:0"><span>Falta comprar</span><span>${brl(est)}</span></div><p style="color:var(--mu);font-size:13px;margin:4px 0 0">${pd.length} ${pd.length===1?'item':'itens'}, pelo custo cadastrado (itens sem custo não entram na soma).</p><div class="btns"><button class="btn" onclick="copyText(buyTxt2())">Copiar lista</button><button class="btn wa" onclick="window.open('https://wa.me/?text='+encodeURIComponent(buyTxt2()),'_blank')">Enviar por WhatsApp</button></div></div>`:''}${rows.some(r=>r.b>0)?`<div class="btns"><button class="btn ghost" onclick="D.buy={};save();buyV2()">Zerar quantidades compradas</button></div>`:''}`}
 mig3();save();
+const LK='voltaosL',SALT='vs-K7p2Qx9mL4tZw8Rb',TRIAL=14,PRICE_M=29.9,PRICE_A=299;
+let L=null;try{L=JSON.parse(localStorage.getItem(LK))}catch(e){}
+L=L||{t0:Date.now()};try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}
+function h53(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+const sig=p=>h53(SALT+p).toString(36).toUpperCase().padStart(6,'0').slice(-6);
+function chk(code,ph){const m=/^([MA])-(\d{6})-(\d{4})-([0-9A-Z]{6})$/.exec((code||'').trim().toUpperCase());if(!m)return{ok:0,why:'Código em formato inválido'};const pl=m[1],ex=m[2],l4=m[3],sg=m[4];if(sig(`${pl}-${ex}-${l4}`)!==sg)return{ok:0,why:'Código inválido'};const d=(ph||'').replace(/\D/g,'');if(d.slice(-4)!==l4)return{ok:0,why:'Este código foi gerado para outro WhatsApp'};if(pl==='V')return ex==='999999'?{ok:1,plan:'V'}:{ok:0,why:'Código inválido'};const e=new Date(2000+ +ex.slice(0,2),+ex.slice(2,4)-1,+ex.slice(4,6),23,59,59);if(e<new Date())return{ok:0,why:'Código vencido em '+e.toLocaleDateString('pt-BR')};return{ok:1,plan:pl,exp:e}}
+function lic(){if(L.code){const r=chk(L.code,L.ph);if(r.ok)return{s:'paid',p:r.plan,exp:r.exp}}const left=TRIAL-Math.floor((Date.now()-L.t0)/DAY);return left>0?{s:'trial',d:left}:{s:'expired',old:!!L.code}}
+function gate(){if(lic().s==='expired'){view='plan';toast('Para criar novos serviços, escolha um plano.');render();return false}return true}
+function licCard(){const l=lic();if(l.s==='paid'){{const d=Math.ceil((l.exp-Date.now())/DAY);if(d<=5)return `<div class="card" style="border-left:6px solid var(--wn)"><b>Seu plano vence em ${d} ${d===1?'dia':'dias'}.</b><div class="btns"><button class="btn" onclick="go('plan')">Renovar</button></div></div>`}return ''}
+ return `<div class="card" style="border-left:6px solid ${l.s==='trial'?'var(--yl)':'var(--er)'}"><b>${l.s==='trial'?`Teste grátis: faltam ${l.d} ${l.d===1?'dia':'dias'}`:(l.old?'Seu plano venceu':'Seu teste terminou')}</b><div class="btns"><button class="btn ${l.s==='trial'?'ghost':''}" onclick="go('plan')">Ver planos</button></div></div>`}
+function planWA(p){const t=`Olá! Quero o plano ${p} do app. Meu nome: ${D.cfg.name||'-'}. WhatsApp: ${D.cfg.phone||'-'}.`;window.open(`https://wa.me/${FB_PHONE}?text=${encodeURIComponent(t)}`,'_blank')}
+function actLic(){const r=chk($('lc').value,$('lp').value);if(!r.ok){toast(r.why);return}L.code=$('lc').value.trim().toUpperCase();L.ph=$('lp').value;try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}toast('Plano ativado!');render()}
+function planV(){const l=lic(),st=l.s==='trial'?`<b>Teste grátis:</b> faltam ${l.d} ${l.d===1?'dia':'dias'}, com todos os recursos liberados.`:l.s==='paid'?`<b>Plano ${l.p==='A'?'anual':'mensal'} ativo</b> até ${l.exp.toLocaleDateString('pt-BR')}.`:`<b>${l.old?'Seu plano venceu.':'Seu teste terminou.'}</b> Você ainda vê seus dados e faz backup, mas precisa de um plano para criar novos serviços.`;
+ $('app').innerHTML=`<div class="card" style="border-left:6px solid var(--yl)"><h3>Seu acesso</h3><p style="margin:8px 0 0">${st}</p></div>
+<div class="card"><h3>Planos</h3><div class="grid" style="margin:12px 0 0"><div class="stat"><b>${brl(PRICE_M)}</b><span>por mês</span></div><div class="stat hot"><b>${brl(PRICE_A)}</b><span>por ano · 2 meses grátis</span></div></div><p style="color:var(--mu);font-size:13px;margin:10px 0 0">Todos os recursos liberados nos dois planos. No anual você paga 10 meses e usa 12.</p><div class="btns"><button class="btn wa" onclick="planWA('mensal')">Assinar mensal</button><button class="btn" onclick="planWA('anual')">Assinar anual</button></div></div>
+<div class="card"><h3>Já tenho um código</h3><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Depois do pagamento você recebe um código por WhatsApp.</p><label>Código de acesso</label><input id="lc" placeholder="Ex.: A-271130-5877-ABC123" autocapitalize="characters"><label>WhatsApp usado na compra</label><input id="lp" inputmode="tel" value="${esc(D.cfg.phone||'')}"><div class="btns"><button class="btn" onclick="actLic()">Ativar</button></div></div>`}
 let view='dash',filter='todos',E=null;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
 function menu(o){const n=$('nav'),op=o===undefined?!n.classList.contains('open'):!!o;n.classList.toggle('open',op);$('scrim').classList.toggle('on',op);$('mb').setAttribute('aria-expanded',op);$('mb').setAttribute('aria-label',op?'Fechar menu':'Abrir menu')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(0)});
 function go(v){view=v;E=null;menu(0);render()}
 function render(){
- const tabs=[['dash','Painel'],['orders','Serviços'],['agenda','Agenda'],['buy','Compras'],['exp','Despesas'],['clients','Clientes'],['cat','Catálogo'],['cfg','Meu perfil'],['fb','Sugestões']];
+ const tabs=[['dash','Painel'],['orders','Serviços'],['agenda','Agenda'],['buy','Compras'],['exp','Despesas'],['clients','Clientes'],['cat','Catálogo'],['cfg','Meu perfil'],['fb','Sugestões'],['plan','Plano']];
  $('nav').innerHTML='<div style="padding:4px 20px 14px;font:700 24px var(--fh)">VoltaOS</div>'+tabs.map(([k,l])=>`<button class="${view===k||(view==='edit'&&k==='orders')||(view==='hist'&&k==='clients')?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
  $('sub').textContent=D.cfg.name||'Orçamentos e ordens de serviço';
- ({dash,orders,edit,clients,cat,cfg,hist:histV,agenda:agendaV,exp:expV,buy:buyV2,ob:obV,fb:fbV})[needOb()?'ob':view]();window.scrollTo(0,0)}
+ ({dash,orders,edit,clients,cat,cfg,hist:histV,agenda:agendaV,exp:expV,buy:buyV2,ob:obV,fb:fbV,plan:planV})[needOb()?'ob':view]();window.scrollTo(0,0)}
 function dash(){
  const o=D.orders,sm=s=>o.filter(x=>s.includes(x.st)).reduce((a,x)=>a+total(x),0);
  const rec=o.filter(x=>['concluido','andamento'].includes(x.st)).reduce((a,x)=>a+Math.max(0,total(x)-(+x.rec||0)),0),fut=sm(['aprovado','andamento']),open=sm(['orcamento','enviado']);
  const lucro=o.filter(x=>['aprovado','andamento','concluido','pago'].includes(x.st)).reduce((a,x)=>a+profit(x),0);
- $('app').innerHTML=`${bkBanner()}${fuCard()}${agendaCard()}<div class="grid">
+ $('app').innerHTML=`${licCard()}${bkBanner()}${fuCard()}${agendaCard()}<div class="grid">
  <div class="stat hot"><b>${brl(fut)}</b><span>Aprovado, a executar</span></div>
  <div class="stat"><b>${brl(open)}</b><span>Orçamentos aguardando resposta</span></div>
  <div class="stat"><b>${brl(rec)}</b><span>Saldo a receber</span></div>
@@ -280,7 +296,7 @@ function orders(){
  $('app').innerHTML=`<button class="btn" style="width:100%;margin-bottom:12px" onclick="newOrder()">Novo orçamento</button>
  <div class="chips">${['todos',...Object.keys(ST)].map(k=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';orders()">${k==='todos'?'Todos':ST[k]}</button>`).join('')}</div>
  <div class="card">${list(f.slice().reverse())}</div>`}
-function newOrder(cid){
+function newOrder(cid){if(!gate())return;
  if(!D.clients.length){toast('Cadastre um cliente primeiro');return go('clients')}
  E={id:uid(),n:D.seq,cid:cid||D.clients[0].id,title:'',st:'orcamento',items:[],photos:[],chk:{},pays:[],rec:0,travel:0,disc:0,notes:'',pay:D.cfg.pay,valid:D.cfg.valid,date:new Date().toLocaleDateString('pt-BR'),isNew:true};
  view='edit';render()}
